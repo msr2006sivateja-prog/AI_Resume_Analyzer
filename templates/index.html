@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Resume Analyzer</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>Upload Resume (PDF)</label>
+        <br><br>
+
+        <input type="file" name="resume" accept=".pdf" required>
+
+        <br><br>
+
+        <label>Paste Job Description</label>
+        <br><br>
+
+        <textarea name="job_description" rows="10" placeholder="Paste job description here..." required></textarea>
+
+        <br><br>
+
+        <button type="submit">Analyze Resume</button>
+
+    </form>
+
+
+    {% if resume_text %}
+
+    <hr>
+
+    <h2>📄 Extracted Resume Text</h2>
+
+    <pre>{{ resume_text }}</pre>
+
+    {% endif %}
+
+
+
+    {% if score is not none %}
+
+    <hr>
+
+    <h2>📊 ATS Score</h2>
+
+    <div style="background:#ddd; border-radius:10px; width:100%;">
+
+        <div style="
+            width:{{score}}%;
+            background:#22c55e;
+            color:white;
+            padding:10px;
+            border-radius:10px;
+            text-align:center;
+        ">
+            {{score}}%
+        </div>
+
+    </div>
+
+
+    <h3>✅ Skills Found</h3>
+
+    <ul>
+
+        {% for skill in found %}
+
+            <li>{{ skill }}</li>
+
+        {% endfor %}
+
+    </ul>
+
+
+
+    <h3>❌ Missing Skills</h3>
+
+    <ul>
+
+        {% for skill in missing %}
+
+            <li>{{ skill }}</li>
+
+        {% endfor %}
+
+    </ul>
+
+
+    {% endif %}
+
+
+
+    {% if ai_result %}
+
+    <hr>
+
+    <h2>🤖 AI Resume Feedback</h2>
+
+    <pre>{{ ai_result }}</pre>
+
+    {% endif %}
+
+
+</div>
+
+
+</body>
+</html>
