@@ -1,115 +1,287 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Resume Analyzer</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
 
-<div class="container">
+<nav>
+    <div class="logo">
+        <i class="fa-solid fa-file-lines"></i>
+        AI Resume Analyzer
+    </div>
 
-    <h1>AI Resume Analyzer</h1>
-
-    <form method="POST" enctype="multipart/form-data">
-
-        <label>Upload Resume (PDF)</label>
-        <br><br>
-
-        <input type="file" name="resume" accept=".pdf" required>
-
-        <br><br>
-
-        <label>Paste Job Description</label>
-        <br><br>
-
-        <textarea name="job_description" rows="10" placeholder="Paste job description here..." required></textarea>
-
-        <br><br>
-
-        <button type="submit">Analyze Resume</button>
-
-    </form>
+    <div class="nav-right">
+        Gemini Powered
+    </div>
+</nav>
 
 
-    {% if resume_text %}
+<section class="hero">
 
-    <hr>
+    <h1>Analyze Your Resume with AI</h1>
 
-    <h2>📄 Extracted Resume Text</h2>
+    <p>
+        Upload your resume, paste a job description,
+        and get ATS score, missing skills,
+        AI feedback and improvement suggestions.
+    </p>
 
-    <pre>{{ resume_text }}</pre>
-
-    {% endif %}
+</section>
 
 
 
-    {% if score is not none %}
+<form method="POST" enctype="multipart/form-data">
 
-    <hr>
+<div class="upload-section">
 
-    <h2>📊 ATS Score</h2>
+    <div class="upload-card">
 
-    <div style="background:#ddd; border-radius:10px; width:100%;">
+        <i class="fa-solid fa-file-pdf upload-icon"></i>
 
-        <div style="
-            width:{{score}}%;
-            background:#22c55e;
-            color:white;
-            padding:10px;
-            border-radius:10px;
-            text-align:center;
-        ">
-            {{score}}%
-        </div>
+        <h3>Upload Resume</h3>
+
+        <input
+            type="file"
+            name="resume"
+            accept=".pdf"
+            required>
 
     </div>
 
 
-    <h3>✅ Skills Found</h3>
+    <div class="jd-card">
 
-    <ul>
+        <h3>Job Description</h3>
 
-        {% for skill in found %}
+        <textarea
+        name="job_description"
+        rows="12"
+        placeholder="Paste Job Description here..."
+        required></textarea>
 
-            <li>{{ skill }}</li>
-
-        {% endfor %}
-
-    </ul>
-
-
-
-    <h3>❌ Missing Skills</h3>
-
-    <ul>
-
-        {% for skill in missing %}
-
-            <li>{{ skill }}</li>
-
-        {% endfor %}
-
-    </ul>
-
-
-    {% endif %}
-
-
-
-    {% if ai_result %}
-
-    <hr>
-
-    <h2>🤖 AI Resume Feedback</h2>
-
-    <pre>{{ ai_result }}</pre>
-
-    {% endif %}
-
+    </div>
 
 </div>
 
+<div class="btn-area">
+
+<button type="submit">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    Analyze Resume
+</button>
+
+</div>
+
+</form>
+
+
+
+{% if score is not none %}
+
+<section class="dashboard">
+
+<div class="card score-card">
+
+<h2>ATS Score</h2>
+
+<div class="progress">
+
+<div class="progress-fill" style="width: {{score}}%;">
+
+{{score}}%
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="grid">
+
+<div class="card">
+
+<h3><i class="fa-solid fa-circle-check"></i> Skills Found</h3>
+
+<div class="tags">
+
+{% for skill in found %}
+<span class="tag green">{{skill}}</span>
+{% endfor %}
+
+</div>
+
+</div>
+
+
+
+<div class="card">
+
+<h3><i class="fa-solid fa-circle-xmark"></i> Missing Skills</h3>
+
+<div class="tags">
+
+{% for skill in missing %}
+<span class="tag red">{{skill}}</span>
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+
+
+
+
+<div class="card">
+
+{% if ai_result %}
+
+<div class="grid">
+
+<div class="card">
+
+<h3>📝 Resume Summary</h3>
+
+<p>{{ ai_result.summary }}</p>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>🎯 Career Roles</h3>
+
+<ul>
+
+{% for role in ai_result.career_roles %}
+
+<li>{{role}}</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+</div>
+
+
+
+<div class="grid">
+
+<div class="card">
+
+<h3>💪 Strengths</h3>
+
+<ul>
+
+{% for item in ai_result.strengths %}
+
+<li>{{item}}</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>⚠ Weaknesses</h3>
+
+<ul>
+
+{% for item in ai_result.weaknesses %}
+
+<li>{{item}}</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>🚀 Suggestions</h3>
+
+<ul>
+
+{% for item in ai_result.suggestions %}
+
+<li>{{item}}</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>🎤 Interview Questions</h3>
+
+<ul>
+
+{% for item in ai_result.interview_questions %}
+
+<li>{{item}}</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<div class="card">
+
+<h3><i class="fa-solid fa-file"></i> Extracted Resume</h3>
+
+<pre>{{resume_text}}</pre>
+
+</div>
+
+
+</section>
+
+{% endif %}
+
+
+<footer>
+
+Made with ❤️ using Flask + Gemini AI
+
+</footer>
 
 </body>
 </html>

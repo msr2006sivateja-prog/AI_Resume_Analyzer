@@ -35,46 +35,88 @@ def analyze_resume(resume_text, job_description):
         score = int(((required - len(missing)) / required) * 100)
 
     return score, found, missing
+import json
+
 def get_ai_analysis(resume_text, job_description):
 
     prompt = f"""
-You are an ATS Resume Analyzer.
+You are an expert ATS Resume Analyzer.
 
-Analyze the resume against the job description.
+Analyze the resume against the given job description.
 
-Resume:
-{resume_text[:5000]}
+Return ONLY valid JSON.
 
-Job Description:
+{{
+    "ats_score": 90,
+    "summary":"",
+
+    "strengths":[
+        "",
+        "",
+        ""
+    ],
+
+    "weaknesses":[
+        "",
+        "",
+        ""
+    ],
+
+    "matching_skills":[
+        "",
+        ""
+    ],
+
+    "missing_skills":[
+        "",
+        ""
+    ],
+
+    "suggestions":[
+        "",
+        "",
+        ""
+    ],
+
+    "interview_questions":[
+        "",
+        "",
+        ""
+    ],
+
+    "career_roles":[
+        "",
+        "",
+        ""
+    ]
+}}
+
+Resume
+
+{resume_text}
+
+Job Description
+
 {job_description}
-
-Give:
-
-ATS Score:
-Strengths:
-Missing Skills:
-Suggestions:
 """
 
     try:
+
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-2.5-flash",
             contents=prompt
         )
 
-        return response.text
+        text = response.text.strip()
+
+        # Remove markdown if Gemini wraps JSON
+        text = text.replace("```json", "").replace("```", "").strip()
+
+        return json.loads(text)
 
     except Exception as e:
-        return """
-AI service is currently unavailable.
-
-Basic analysis completed using ATS matching.
-
-Suggestions:
-- Add more technical skills related to the job.
-- Include measurable project achievements.
-- Add relevant tools and technologies.
-"""
+        print(e)
+        return None
 @app.route("/", methods=["GET", "POST"])
 def home():
 
